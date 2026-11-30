@@ -45,6 +45,7 @@ function extractWebsiteName(domain) {
   }
   return domainParts.join(".");
 }
+
 const path = require("path");
 const { GaloRouter } = require("./Routes/galo.routes");
 const Supplier = require("./Models/Supplier.schema.js");
@@ -150,40 +151,43 @@ const sunCoreTransporter = nodemailer.createTransport({
 
 
 app.post('/submit-france', async (req, res) => {
-    try {
-        const {
-            companyName,
-            location,
-            contactPerson,
-            phone,
-            email,
-            projectType,
-            message
-        } = req.body;
+  try {
+    const {
+      companyName,
+      location,
+      contactPerson,
+      phone,
+      email,
+      projectType,
+      message,
+      utm
+    } = req.body;
 
-        const payload = {
-            companyName: companyName || "",
-            location: location || "",
-            contactPerson: contactPerson || "",
-            phone: phone || "",
-            email: email || "",
-            projectType: projectType || "",
-            message: message || ""
-        };
+    const payload = {
+      companyName: companyName || "",
+      location: location || "",
+      contactPerson: contactPerson || "",
+      phone: phone || "",
+      email: email || "",
+      projectType: projectType || "",
+      message: message || ""
+    };
 
-        const escapeHtml = (value) => String(value).replace(/[&<>"']/g, char => ({
-            "&": "&amp;",
-            "<": "&lt;",
-            ">": "&gt;",
-            '"': "&quot;",
-            "'": "&#39;"
-        })[char]);
+    let Utm = utm ? JSON.parse(utm) : {};
 
-        const mailOptions = {
-            from: "gautamsolar.vidoes01@gmail.com",
-            to: "sales28@gautamsolar.com",
-            subject: `New France Website Enquiry — ${payload.contactPerson || payload.companyName || "Unnamed Lead"}`,
-            html: `
+    const escapeHtml = (value) => String(value).replace(/[&<>"']/g, char => ({
+      "&": "&amp;",
+      "<": "&lt;",
+      ">": "&gt;",
+      '"': "&quot;",
+      "'": "&#39;"
+    })[char]);
+
+    const mailOptions = {
+      from: "gautamsolar.vidoes01@gmail.com",
+      to: "sales28@gautamsolar.com",
+      subject: `New France Website Enquiry — ${payload.contactPerson || payload.companyName || "Unnamed Lead"}`,
+      html: `
                 <div style="font-family:Arial,sans-serif;background:#f4f4f4;padding:20px;">
                     <h2 style="color:#a20000;border-bottom:2px solid #a20000;padding-bottom:10px;">
                         New Website Enquiry - France
@@ -200,80 +204,80 @@ app.post('/submit-france', async (req, res) => {
                     </div>
 
                     <div style="background:#fff;padding:20px;border-radius:8px;margin-top:15px;">
-                        <h3 style="color:#a20000;margin-top:0;">Project Details</h3>
-
-                        <p><strong>Project Type:</strong> ${escapeHtml(payload.projectType || "N/A")}</p>
-                        <p><strong>Message:</strong></p>
-                        <p style="white-space:pre-wrap;">${escapeHtml(payload.message || "Not Provided")}</p>
+                        <h3 style="color:#a20000;margin-top:0;">Enquiry Details</h3>
+                        <p><strong>Enquiry Type:</strong> ${escapeHtml(payload.projectType || "N/A")}</p>
+                        <p><strong>Message:</strong> ${escapeHtml(payload.message || "N/A")}</p>
                     </div>
 
+                    
                     <div style="background:#fff;padding:20px;border-radius:8px;margin-top:15px;">
+                    <p><strong>Source:</strong> ${Utm?.utm_source || 'Direct'}</p>
                         <p style="color:#666;font-size:12px;margin:0;">
                             <strong>Submitted At:</strong>
                             ${new Date().toLocaleString('en-IN', { timeZone: 'Asia/Kolkata' })}
                         </p>
                     </div>
-
-                    <p style="text-align:center;color:#888;font-size:12px;margin-top:20px;">
-                        Automated enquiry notification from Gautam Solar website.
-                    </p>
                 </div>
             `
-        };
+    };
 
-        await transporter.sendMail(mailOptions);
+    await transporter.sendMail(mailOptions);
 
-        return res.status(200).json({
-            success: true,
-            message: "France enquiry submitted successfully"
-        });
+    return res.status(200).json({
+      success: true,
+      message: "France enquiry submitted successfully"
+    });
 
-    } catch (er) {
-        console.error("France enquiry email error:", er);
+  } catch (er) {
+    console.error("France enquiry email error:", er);
 
-        return res.status(500).json({
-            success: false,
-            message: "Failed to send enquiry email"
-        });
-    }
+    return res.status(500).json({
+      success: false,
+      message: "Failed to send enquiry email"
+    });
+  }
 });
 
 
 app.post('/submit-italy', async (req, res) => {
-    try {
-        const {
-            companyName,
-            location,
-            contactPerson,
-            phone,
-            email,
-            projectType,
-            message
-        } = req.body;
+  try {
+    const {
+      companyName,
+      location,
+      contactPerson,
+      phone,
+      email,
+      projectType,
+      message,
+      utm
+    } = req.body;
 
-        const payload = {
-            companyName: companyName || "",
-            location: location || "",
-            contactPerson: contactPerson || "",
-            phone: phone || "",
-            email: email || "",
-            projectType: projectType || "",
-            message: message || ""
-        };
+    const payload = {
+      companyName: companyName || "",
+      location: location || "",
+      contactPerson: contactPerson || "",
+      phone: phone || "",
+      email: email || "",
+      projectType: projectType || "",
+      message: message || ""
+    };
 
-        const escapeHtml = (value) => String(value).replace(/[&<>"']/g, char => ({
-            "&": "&amp;",
-            "<": "&lt;",
-            ">": "&gt;",
-            '"': "&quot;",
-            "'": "&#39;"
-        })[char]);
+    let Utm = utm ? JSON.parse(utm) : {};
 
-        const mailOptions = {
-            from: "gautamsolar.vidoes01@gmail.com",
-            to: "sales17@gautamsolar.com",
-            subject: `New Italy Website Enquiry — ${payload?.contactPerson || payload?.companyName || "Unnamed Lead"}`,
-            html: `
+
+    const escapeHtml = (value) => String(value).replace(/[&<>"']/g, char => ({
+      "&": "&amp;",
+      "<": "&lt;",
+      ">": "&gt;",
+      '"': "&quot;",
+      "'": "&#39;"
+    })[char]);
+
+    const mailOptions = {
+      from: "gautamsolar.vidoes01@gmail.com",
+      to: "sales17@gautamsolar.com",
+      subject: `New Italy Website Enquiry — ${payload?.contactPerson || payload?.companyName || "Unnamed Lead"}`,
+      html: `
                 <div style="font-family:Arial,sans-serif;background:#f4f4f4;padding:20px;">
                     <h2 style="color:#a20000;border-bottom:2px solid #a20000;padding-bottom:10px;">
                         New Website Enquiry - Italy
@@ -290,14 +294,14 @@ app.post('/submit-italy', async (req, res) => {
                     </div>
 
                     <div style="background:#fff;padding:20px;border-radius:8px;margin-top:15px;">
-                        <h3 style="color:#a20000;margin-top:0;">Project Details</h3>
+                        <h3 style="color:#a20000;margin-top:0;">Enquiry Details</h3>
+                        <p><strong>Enquiry Type:</strong> ${escapeHtml(payload?.projectType || "N/A")}</p>
+                        <p><strong>Message:</strong>${escapeHtml(payload?.message || "N/A")}</p>
+                   </div>
 
-                        <p><strong>Project Type:</strong> ${escapeHtml(payload?.projectType || "N/A")}</p>
-                        <p><strong>Message:</strong></p>
-                        <p style="white-space:pre-wrap;">${escapeHtml(payload?.message || "Not Provided")}</p>
-                    </div>
-
-                    <div style="background:#fff;padding:20px;border-radius:8px;margin-top:15px;">
+                   
+                   <div style="background:#fff;padding:20px;border-radius:8px;margin-top:15px;">
+                        <p><strong>Source:</strong> ${Utm?.utm_source || 'Direct'}</p>
                         <p style="color:#666;font-size:12px;margin:0;">
                             <strong>Submitted At:</strong>
                             ${new Date().toLocaleString('en-IN', { timeZone: 'Asia/Kolkata' })}
@@ -305,23 +309,23 @@ app.post('/submit-italy', async (req, res) => {
                     </div>
                 </div>
             `
-        };
+    };
 
-        await transporter.sendMail(mailOptions);
+    await transporter.sendMail(mailOptions);
 
-        return res.status(200).json({
-            success: true,
-            message: "Italy enquiry submitted successfully"
-        });
+    return res.status(200).json({
+      success: true,
+      message: "Italy enquiry submitted successfully"
+    });
 
-    } catch (er) {
-        console.error("Italy enquiry email error:", er);
+  } catch (er) {
+    console.error("Italy enquiry email error:", er);
 
-        return res.status(500).json({
-            success: false,
-            message: "Failed to send enquiry email"
-        });
-    }
+    return res.status(500).json({
+      success: false,
+      message: "Failed to send enquiry email"
+    });
+  }
 });
 
 
@@ -1015,7 +1019,7 @@ app.post('/submit-inverter', async (req, res) => {
     console.error("Error submitting Contact Box form:", error);
     res.status(500).json({ success: false, message: "Internal server error" });
   }
-})
+});
 
 app.post('/submit-bess', async (req, res) => {
   try {
@@ -1059,7 +1063,7 @@ app.post('/submit-bess', async (req, res) => {
     console.error("Error submitting Contact Box form:", error);
     res.status(500).json({ success: false, message: "Internal server error" });
   }
-})
+});
 
 app.get("/", (req, res) => {
   res.send({ msg: "Welcome Solar News App" });
