@@ -299,7 +299,6 @@ app.post('/submit-italy', async (req, res) => {
                         <p><strong>Message:</strong>${escapeHtml(payload?.message || "N/A")}</p>
                    </div>
 
-                   
                    <div style="background:#fff;padding:20px;border-radius:8px;margin-top:15px;">
                         <p><strong>Source:</strong> ${Utm?.utm_source || 'Direct'}</p>
                         <p style="color:#666;font-size:12px;margin:0;">
