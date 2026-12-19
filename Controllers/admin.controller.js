@@ -13,13 +13,25 @@ const generateSitemap = async (req, res) => {
     const staticPages = [
       { url: "/", lastmod: "2026-08-18", priority: 1.0 },
       { url: "/blog/", lastmod: "2026-08-18", priority: 1.0 },
-      
+
       { url: "/aboutus/", lastmod: "2026-08-13", priority: 0.8 },
       { url: "/topcon/", lastmod: "2026-08-13", priority: 0.9 },
       { url: "/mono/", lastmod: "2026-08-13", priority: 0.9 },
       { url: "/bess/", lastmod: "2026-08-13", priority: 0.9 },
-      { url: "/inverter-ongrid/", lastmod: "2026-08-13", priority: 0.9 },
-      { url: "/inverter-hybrid/", lastmod: "2026-08-13", priority: 0.9 },
+      { url: "/ongrid-inverter/", lastmod: "2026-08-13", priority: 0.9 },
+      { url: "/hybrid-inverter/", lastmod: "2026-08-13", priority: 0.9 },
+      { url: "/ci-inverter/", lastmod: "2026-12-17", priority: 0.9 },
+      { url: "/utility-scale-inverter/", lastmod: "2026-12-17", priority: 0.9 },
+
+      { url: "/ci-bess/", lastmod: "2026-12-17", priority: 0.9 },
+      { url: "/utility-bess/", lastmod: "2026-12-17", priority: 0.9 },
+      { url: "/residential-bess/", lastmod: "2026-12-17", priority: 0.9 },
+
+      { url: "/topcon-g12r/", lastmod: "2026-12-19", priority: 0.9 },
+      { url: "/topcon-g12/", lastmod: "2026-12-19", priority: 0.9 },
+      { url: "/topcon-m10/", lastmod: "2026-12-19", priority: 0.9 },
+      { url: "/mono-m10/", lastmod: "2026-12-19", priority: 0.9 },
+
       { url: "/solarplants/", lastmod: "2026-08-13", priority: 0.8 },
       { url: "/kusum/", lastmod: "2026-08-13", priority: 0.7 },
       { url: "/solar-saving/", lastmod: "2026-08-18", priority: 0.7 },
