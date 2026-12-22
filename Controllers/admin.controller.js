@@ -58,10 +58,27 @@ const generateSitemap = async (req, res) => {
       priority: 0.64,
     }));
 
+
+    // Blog pagination pages (page 1 is /blog/, already in staticPages)
+    const PER_PAGE = 6; 
+    const totalPages = Math.ceil(blogs.length / PER_PAGE);
+
+    const latestBlogDate = blogLinks.map((b) => b.lastmod).sort().pop();
+
+    const paginationLinks = Array.from(
+      { length: Math.max(totalPages - 1, 0) },
+      (_, i) => ({
+        url: `/blog/page/${i + 2}/`,
+        lastmod: latestBlogDate,
+        priority: 0.5,
+      })
+    );
+
     // Combine static pages + blogs
     const sitemapLinks = [
       ...staticPages,
       ...blogLinks,
+      ...paginationLinks
     ];
 
     const { SitemapStream, streamToPromise } = require("sitemap");
