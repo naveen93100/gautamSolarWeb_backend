@@ -60,7 +60,7 @@ const generateSitemap = async (req, res) => {
 
 
     // Blog pagination pages (page 1 is /blog/, already in staticPages)
-    const PER_PAGE = 6; 
+    const PER_PAGE = 6;
     const totalPages = Math.ceil(blogs.length / PER_PAGE);
 
     const latestBlogDate = blogLinks.map((b) => b.lastmod).sort().pop();
@@ -301,29 +301,125 @@ const GetBlogVideo = (req, res) => {
 
 
 // get news
+// const getNews = async (req, res) => {
+//   const { NoOfNews, Page, fields } = req.query;
+
+//   try {
+//     if (
+//       !NoOfNews ||
+//       !Page ||
+//       isNaN(Number.parseInt(NoOfNews)) ||
+//       isNaN(Number.parseInt(Page))
+//     ) {
+//       throw new Error("Please Provide page and noOfNews as integers");
+//     }
+
+//     const correctSize = Number.parseInt(NoOfNews);
+//     const correctPage = Number.parseInt(Page);
+
+//     const projection = fields
+//       ? fields.split(",").join(" ")
+//       : null;
+
+
+//     const query = News.find()
+//       .sort({ CreatedOn: -1 })
+//       .skip((correctPage - 1) * correctSize)
+//       .limit(correctSize);
+
+//     if (projection) {
+//       query.select(projection);
+//     }
+
+//     const data = await query;
+
+//     // const data = await News.find()
+//     //   .sort({ CreatedOn: -1 })
+//     //   .skip((correctPage - 1) * correctSize)
+//     //   .limit(correctSize);
+
+//     if (!data) {
+//       return res.status(500).json({
+//         message: "Error while fetching from DB",
+//       });
+//     }
+
+//     return res.status(200).json({
+//       success: true,
+//       message: "News Fetched Successfuly",
+//       data,
+//     });
+
+//     // if (total.length>0&&total[0]["totalPages"] < Number(Page)) {
+//     //  return res.status(404).send({ msg: `there is no ${Page} Page` });
+//     // } else {
+//     //   let data = await News.aggregate([
+//     //     { $sort: { CreatedOn: -1 } },
+//     //     { $skip: (Number(Page) - 1) * Number(NoOfNews) },
+//     //     { $limit: Number(NoOfNews) },
+//     //   ]);
+//     //  return res.send({ data});
+//     // }
+//   } catch (error) {
+//     res.status(500).json({
+//       success: false,
+//       message: "Error fetching news items from the database",
+//       error: error.message,
+//     });
+//   }
+// };
+
+
 const getNews = async (req, res) => {
   const { NoOfNews, Page, fields } = req.query;
 
   try {
+    const correctSize = Number(NoOfNews);
+    const correctPage = Number(Page);
+
+    // Validate pagination parameters
     if (
-      !NoOfNews ||
-      !Page ||
-      isNaN(Number.parseInt(NoOfNews)) ||
-      isNaN(Number.parseInt(Page))
+      !Number.isInteger(correctSize) ||
+      !Number.isInteger(correctPage) ||
+      correctSize <= 0 ||
+      correctPage <= 0
     ) {
-      throw new Error("Please Provide page and noOfNews as integers");
+      return res.status(400).json({
+        success: false,
+        message: "Please provide valid positive integers for NoOfNews and Page",
+      });
     }
 
-    const correctSize = Number.parseInt(NoOfNews);
-    const correctPage = Number.parseInt(Page);
+    // Get total number of blogs
+    const totalBlogs = await News.countDocuments();
 
+    // Calculate total pages
+    const totalPages = Math.ceil(totalBlogs / correctSize);
+
+    // Reject pages that do not exist
+    if (correctPage > totalPages) {
+      return res.status(404).json({
+        success: false,
+        message: `Page ${correctPage} does not exist`,
+        pagination: {
+          currentPage: correctPage,
+          pageSize: correctSize,
+          totalBlogs,
+          totalPages,
+          hasNextPage: false,
+          hasPreviousPage: correctPage > 1,
+        },
+      });
+    }
+
+    // Apply optional field projection
     const projection = fields
       ? fields.split(",").join(" ")
       : null;
 
-
+    // Fetch paginated blogs
     const query = News.find()
-      .sort({ CreatedOn: -1 })
+      .sort({ CreatedOn: -1, _id: -1 })
       .skip((correctPage - 1) * correctSize)
       .limit(correctSize);
 
@@ -331,43 +427,33 @@ const getNews = async (req, res) => {
       query.select(projection);
     }
 
-    const data = await query;
-
-    // const data = await News.find()
-    //   .sort({ CreatedOn: -1 })
-    //   .skip((correctPage - 1) * correctSize)
-    //   .limit(correctSize);
-
-    if (!data) {
-      return res.status(500).json({
-        message: "Error while fetching from DB",
-      });
-    }
+    const data = await query.exec();
 
     return res.status(200).json({
       success: true,
-      message: "News Fetched Successfuly",
+      message: "News Fetched Successfully",
       data,
+      pagination: {
+        currentPage: correctPage,
+        pageSize: correctSize,
+        totalBlogs,
+        totalPages,
+        hasNextPage: correctPage < totalPages,
+        hasPreviousPage: correctPage > 1,
+      },
     });
 
-    // if (total.length>0&&total[0]["totalPages"] < Number(Page)) {
-    //  return res.status(404).send({ msg: `there is no ${Page} Page` });
-    // } else {
-    //   let data = await News.aggregate([
-    //     { $sort: { CreatedOn: -1 } },
-    //     { $skip: (Number(Page) - 1) * Number(NoOfNews) },
-    //     { $limit: Number(NoOfNews) },
-    //   ]);
-    //  return res.send({ data});
-    // }
   } catch (error) {
-    res.status(500).json({
+    console.error("News fetching error:", error);
+
+    return res.status(500).json({
       success: false,
       message: "Error fetching news items from the database",
       error: error.message,
     });
   }
 };
+
 
 const getNewsById = async (req, res) => {
   try {
