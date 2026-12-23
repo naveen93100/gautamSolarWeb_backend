@@ -7,6 +7,102 @@ const { promisify } = require("util");
 const unlinkAsync = promisify(fs.unlink);
 require("dotenv").config();
 
+// const generateSitemap = async (req, res) => {
+//   try {
+//     // Static pages
+//     const staticPages = [
+//       { url: "/", lastmod: "2026-08-18", priority: 1.0 },
+//       { url: "/blog/", lastmod: "2026-08-18", priority: 1.0 },
+
+//       { url: "/aboutus/", lastmod: "2026-08-13", priority: 0.8 },
+//       { url: "/topcon/", lastmod: "2026-08-13", priority: 0.9 },
+//       { url: "/mono/", lastmod: "2026-08-13", priority: 0.9 },
+//       { url: "/bess/", lastmod: "2026-08-13", priority: 0.9 },
+//       { url: "/ongrid-inverter/", lastmod: "2026-08-13", priority: 0.9 },
+//       { url: "/hybrid-inverter/", lastmod: "2026-08-13", priority: 0.9 },
+//       { url: "/ci-inverter/", lastmod: "2026-12-17", priority: 0.9 },
+//       { url: "/utility-scale-inverter/", lastmod: "2026-12-17", priority: 0.9 },
+
+//       { url: "/ci-bess/", lastmod: "2026-12-17", priority: 0.9 },
+//       { url: "/utility-bess/", lastmod: "2026-12-17", priority: 0.9 },
+//       { url: "/residential-bess/", lastmod: "2026-12-17", priority: 0.9 },
+
+//       { url: "/topcon-g12r/", lastmod: "2026-12-19", priority: 0.9 },
+//       { url: "/topcon-g12/", lastmod: "2026-12-19", priority: 0.9 },
+//       { url: "/topcon-m10/", lastmod: "2026-12-19", priority: 0.9 },
+//       { url: "/mono-m10/", lastmod: "2026-12-19", priority: 0.9 },
+
+//       { url: "/solarplants/", lastmod: "2026-08-13", priority: 0.8 },
+//       { url: "/kusum/", lastmod: "2026-08-13", priority: 0.7 },
+//       { url: "/solar-saving/", lastmod: "2026-08-18", priority: 0.7 },
+
+//       { url: "/contactus/", lastmod: "2026-08-13", priority: 0.6 },
+//       { url: "/quality/", lastmod: "2026-08-13", priority: 0.8 },
+//       { url: "/media/", lastmod: "2026-08-13", priority: 0.6 },
+//       { url: "/esg/", lastmod: "2026-08-13", priority: 0.7 },
+//       { url: "/whitepaper/", lastmod: "2026-08-13", priority: 0.6 },
+//       { url: "/csr/", lastmod: "2026-08-13", priority: 0.6 },
+
+//       { url: "/terms/", lastmod: "2026-08-13", priority: 0.3 },
+//       { url: "/policy/", lastmod: "2026-08-13", priority: 0.3 },
+//     ];
+
+//     // Dynamic blogs
+//     const blogs = await News.find();
+
+//     const blogLinks = blogs.map((blog) => ({
+//       url: `/${createSlug(blog.Header)}/`,
+//       lastmod: new Date(blog.CreatedOn)
+//         .toISOString()
+//         .split("T")[0],
+//       priority: 0.64,
+//     }));
+
+
+//     // Blog pagination pages (page 1 is /blog/, already in staticPages)
+//     const PER_PAGE = 6;
+//     const totalPages = Math.ceil(blogs.length / PER_PAGE);
+
+//     const latestBlogDate = blogLinks.map((b) => b.lastmod).sort().pop();
+
+//     const paginationLinks = Array.from(
+//       { length: Math.max(totalPages - 1, 0) },
+//       (_, i) => ({
+//         url: `/blog/page/${i + 2}/`,
+//         lastmod: latestBlogDate,
+//         priority: 0.5,
+//       })
+//     );
+
+//     // Combine static pages + blogs
+//     const sitemapLinks = [
+//       ...staticPages,
+//       ...blogLinks,
+//       ...paginationLinks
+//     ];
+
+//     const { SitemapStream, streamToPromise } = require("sitemap");
+//     const { Readable } = require("stream");
+
+//     const stream = new SitemapStream({
+//       hostname: "https://gautamsolar.com",
+//     });
+
+//     const xmlData = await streamToPromise(
+//       Readable.from(sitemapLinks).pipe(stream)
+//     );
+
+//     res.set("Content-Type", "application/xml");
+//     res.send(xmlData);
+
+//   } catch (error) {
+//     console.error("Error generating sitemap:", error);
+//     res.status(500).send("Unable to generate sitemap");
+//   }
+// };
+
+
+
 const generateSitemap = async (req, res) => {
   try {
     // Static pages
@@ -47,9 +143,20 @@ const generateSitemap = async (req, res) => {
       { url: "/policy/", lastmod: "2026-08-13", priority: 0.3 },
     ];
 
-    // Dynamic blogs
-    const blogs = await News.find();
+    const PER_PAGE = 6;
 
+    // Get total blog count without loading all documents
+    const totalBlogs = await News.countDocuments();
+
+    const totalPages = Math.ceil(totalBlogs / PER_PAGE);
+
+    // Fetch only fields required for blog sitemap URLs
+    const blogs = await News.find()
+      .select("Header CreatedOn")
+      .sort({ CreatedOn: -1, _id: -1 })
+      .lean();
+
+    // Generate individual blog URLs
     const blogLinks = blogs.map((blog) => ({
       url: `/${createSlug(blog.Header)}/`,
       lastmod: new Date(blog.CreatedOn)
@@ -58,27 +165,25 @@ const generateSitemap = async (req, res) => {
       priority: 0.64,
     }));
 
-
-    // Blog pagination pages (page 1 is /blog/, already in staticPages)
-    const PER_PAGE = 6;
-    const totalPages = Math.ceil(blogs.length / PER_PAGE);
-
-    const latestBlogDate = blogLinks.map((b) => b.lastmod).sort().pop();
+    // Generate pagination URLs dynamically
+    const latestBlogDate = blogLinks.length
+      ? blogLinks.map((blog) => blog.lastmod).sort().pop()
+      : new Date().toISOString().split("T")[0];
 
     const paginationLinks = Array.from(
       { length: Math.max(totalPages - 1, 0) },
-      (_, i) => ({
-        url: `/blog/page/${i + 2}/`,
+      (_, index) => ({
+        url: `/blog/page/${index + 2}/`,
         lastmod: latestBlogDate,
         priority: 0.5,
       })
     );
 
-    // Combine static pages + blogs
+    // Combine all URLs
     const sitemapLinks = [
       ...staticPages,
       ...blogLinks,
-      ...paginationLinks
+      ...paginationLinks,
     ];
 
     const { SitemapStream, streamToPromise } = require("sitemap");
@@ -100,6 +205,7 @@ const generateSitemap = async (req, res) => {
     res.status(500).send("Unable to generate sitemap");
   }
 };
+
 
 // Function to create URL slugs
 const createSlug = (header) => {
